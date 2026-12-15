@@ -19,6 +19,59 @@
     <div class="path p5"></div>
     <div id="finish">You won!</div>
   </div>
+<script>
+  const character = document.getElementById('Character');
+  const paths = document.querySelectorAll('.path');
+  const finish = document.getElementById('finish');
+  
+  const step = 10;
+  let x = character.offsetLeft;
+  let y = character.offsetTop;
+  let gameWon = false;
+  function isOverlapping(rect1, rect2) {
+    return !(
+      rect1.right <= rect2.left ||
+      rect1.left >= rect2.right ||
+      rect1.bottom <= rect2.top ||
+      rect1.top >= rect2.bottom
+    );
+  }
+  document.addEventListener('keydown', (e) => {
+    if (gameWon) return;
+    let nextX = x;
+    let nextY = y;
+    if (e.key === 'ArrowUp') nextY -= step;
+    else if (e.key === 'ArrowDown') nextY += step;
+    else if (e.key === 'ArrowLeft') nextX -= step;
+    else if (e.key === 'ArrowRight') nextX += step;
+    else return;
+    e.preventDefault(); 
+    character.style.left = `${nextX}px`;
+    character.style.top = `${nextY}px`;
+    const charRect = character.getBoundingClientRect();
+
+    let onPath = false;
+    paths.forEach((path) => {
+      if (isOverlapping(charRect, path.getBoundingClientRect())) {
+        onPath = true;
+      }
+    });
+
+    if (onPath) {
+      x = nextX;
+      y = nextY;
+
+      if (isOverlapping(charRect, finish.getBoundingClientRect())) {
+        gameWon = true;
+        finish.style.display = 'block';
+        alert('You won!');
+      }
+    } else {
+      character.style.left = `${x}px`;
+      character.style.top = `${y}px`;
+    }
+  });
+</script>
 
 </body>
 </html>
