@@ -1,77 +1,85 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <title>Maze</title>
+  <meta charset="UTF-8">
+  <title>WASD Maze Game</title>
   <link rel="stylesheet" href="index.css">
 </head>
 <body>
 
-  <h1>Try to exit this maze!</h1>
-
+  <h2>Use W, A, S, D to reach the green goal!</h2>
   <div id="maze">
-    <img src="bg.jpg" class="bg">
-    <div id="Character">
-      <img src="mrbeast.jpg">
-    </div>
-    <div class="path p1"></div>
-    <div class="path p2"></div>
-    <div class="path p3"></div>
-    <div class="path p4"></div>
-    <div class="path p5"></div>
-    <div id="finish">You won!</div>
-  </div>
-<script>
-  const character = document.getElementById('Character');
-  const paths = document.querySelectorAll('.path');
-  const finish = document.getElementById('finish');
-  
-  const step = 10;
-  let x = character.offsetLeft;
-  let y = character.offsetTop;
-  let gameWon = false;
-  function isOverlapping(rect1, rect2) {
-    return !(
-      rect1.right <= rect2.left ||
-      rect1.left >= rect2.right ||
-      rect1.bottom <= rect2.top ||
-      rect1.top >= rect2.bottom
-    );
-  }
-  document.addEventListener('keydown', (e) => {
-    if (gameWon) return;
-    let nextX = x;
-    let nextY = y;
-    if (e.key === 'ArrowUp') nextY -= step;
-    else if (e.key === 'ArrowDown') nextY += step;
-    else if (e.key === 'ArrowLeft') nextX -= step;
-    else if (e.key === 'ArrowRight') nextX += step;
-    else return;
-    e.preventDefault(); 
-    character.style.left = `${nextX}px`;
-    character.style.top = `${nextY}px`;
-    const charRect = character.getBoundingClientRect();
+    <div id="player"></div>
 
-    let onPath = false;
-    paths.forEach((path) => {
-      if (isOverlapping(charRect, path.getBoundingClientRect())) {
-        onPath = true;
+    <div id="goal"></div>
+
+    <div class="wall" style="top: 0; left: 0; width: 400px; height: 20px;"></div>
+    <div class="wall" style="bottom: 0; left: 0; width: 400px; height: 20px;"></div>
+    <div class="wall" style="top: 0; left: 0; width: 20px; height: 400px;"></div>
+    <div class="wall" style="top: 0; right: 0; width: 20px; height: 400px;"></div>
+    <div class="wall" style="top: 80px; left: 20px; width: 280px; height: 20px;"></div>
+    <div class="wall" style="top: 160px; left: 100px; width: 280px; height: 20px;"></div>
+    <div class="wall" style="top: 240px; left: 20px; width: 200px; height: 20px;"></div>
+    <div class="wall" style="top: 240px; left: 280px; width: 20px; height: 100px;"></div>
+    <div class="wall" style="top: 320px; left: 80px; width: 220px; height: 20px;"></div>
+  </div>
+
+  <script>
+    const player = document.getElementById('player');
+    const goal = document.getElementById('goal');
+    const walls = document.querySelectorAll('.wall');
+
+    let x = 35;
+    let y = 35;
+    const speed = 10; 
+
+    function isColliding(rect1, rect2) {
+      return !(
+        rect1.right <= rect2.left ||
+        rect1.left >= rect2.right ||
+        rect1.bottom <= rect2.top ||
+        rect1.top >= rect2.bottom
+      );
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const key = e.key.toLowerCase();
+      let nextX = x;
+      let nextY = y;
+
+      if (key === 'w') nextY -= speed;
+      if (key === 's') nextY += speed;
+      if (key === 'a') nextX -= speed;
+      if (key === 'd') nextX += speed;
+
+      player.style.left = nextX + 'px';
+      player.style.top = nextY + 'px';
+
+      const playerRect = player.getBoundingClientRect();
+      let hitWall = false;
+
+      walls.forEach(wall => {
+        if (isColliding(playerRect, wall.getBoundingClientRect())) {
+          hitWall = true;
+        }
+      });
+
+      if (hitWall) {
+        player.style.left = x + 'px';
+        player.style.top = y + 'px';
+      } else {
+        x = nextX;
+        y = nextY;
+      }
+      if (isColliding(player.getBoundingClientRect(), goal.getBoundingClientRect())) {
+        alert('You beat the maze!');
+        x = 35;
+        y = 35;
+        player.style.left = x + 'px';
+        player.style.top = y + 'px';
       }
     });
-
-    if (onPath) {
-      x = nextX;
-      y = nextY;
-
-      if (isOverlapping(charRect, finish.getBoundingClientRect())) {
-        gameWon = true;
-        finish.style.display = 'block';
-        alert('You won!');
-      }
-    } else {
-      character.style.left = `${x}px`;
-      character.style.top = `${y}px`;
-    }
-  });
-</script>
+  </script>
 
 </body>
 </html>
