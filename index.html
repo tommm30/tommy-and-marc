@@ -1,19 +1,21 @@
+<!DOCTYPE html>
+<html>
 <head>
   <title>Maze Game</title>
   <link rel="stylesheet" href="index.css">
 </head>
 <body>
-
   <h2>Use W, A, S, D to reach the green goal!</h2>
+  
   <div id="maze">
     <div id="player"></div>
-
     <div id="goal"></div>
 
     <div class="wall" style="top: 0; left: 0; width: 400px; height: 20px;"></div>
     <div class="wall" style="bottom: 0; left: 0; width: 400px; height: 20px;"></div>
     <div class="wall" style="top: 0; left: 0; width: 20px; height: 400px;"></div>
     <div class="wall" style="top: 0; right: 0; width: 20px; height: 400px;"></div>
+
     <div class="wall" style="top: 80px; left: 20px; width: 280px; height: 20px;"></div>
     <div class="wall" style="top: 160px; left: 100px; width: 280px; height: 20px;"></div>
     <div class="wall" style="top: 240px; left: 20px; width: 200px; height: 20px;"></div>
@@ -22,61 +24,61 @@
   </div>
 
   <script>
-    const player = document.getElementById('player');
-    const goal = document.getElementById('goal');
-    const walls = document.querySelectorAll('.wall');
+    var player = document.getElementById("player");
+    var goal = document.getElementById("goal");
+    var walls = document.getElementsByClassName("wall");
 
-    let x = 35;
-    let y = 35;
-    const speed = 10; 
+    var posX = 35;
+    var posY = 35;
+    var step = 10;
 
-    function isColliding(rect1, rect2) {
-      return !(
-        rect1.right <= rect2.left ||
-        rect1.left >= rect2.right ||
-        rect1.bottom <= rect2.top ||
-        rect1.top >= rect2.bottom
-      );
+    function checkHit(box1, box2) {
+      if (box1.right <= box2.left) return false;
+      if (box1.left >= box2.right) return false;
+      if (box1.bottom <= box2.top) return false;
+      if (box1.top >= box2.bottom) return false;
+      return true;
     }
 
-    document.addEventListener('keydown', (e) => {
-      const key = e.key.toLowerCase();
-      let nextX = x;
-      let nextY = y;
+    document.onkeydown = function(event) {
+      var key = event.key.toLowerCase();
+      var oldX = posX;
+      var oldY = posY;
 
-      if (key === 'w') nextY -= speed;
-      if (key === 's') nextY += speed;
-      if (key === 'a') nextX -= speed;
-      if (key === 'd') nextX += speed;
+      if (key == "w") {
+        posY = posY - step;
+      } else if (key == "s") {
+        posY = posY + step;
+      } else if (key == "a") {
+        posX = posX - step;
+      } else if (key == "d") {
+        posX = posX + step;
+      }
 
-      player.style.left = nextX + 'px';
-      player.style.top = nextY + 'px';
+      player.style.left = posX + "px";
+      player.style.top = posY + "px";
 
-      const playerRect = player.getBoundingClientRect();
-      let hitWall = false;
-
-      walls.forEach(wall => {
-        if (isColliding(playerRect, wall.getBoundingClientRect())) {
-          hitWall = true;
+      var playerBox = player.getBoundingClientRect();
+      for (var i = 0; i < walls.length; i++) {
+        var wallBox = walls[i].getBoundingClientRect();
+        if (checkHit(playerBox, wallBox)) {
+          posX = oldX;
+          posY = oldY;
+          player.style.left = posX + "px";
+          player.style.top = posY + "px";
+          break;
         }
-      });
+      }
 
-      if (hitWall) {
-        player.style.left = x + 'px';
-        player.style.top = y + 'px';
-      } else {
-        x = nextX;
-        y = nextY;
+      var goalBox = goal.getBoundingClientRect();
+      if (checkHit(player.getBoundingClientRect(), goalBox)) {
+        alert("You win!");
+        posX = 35;
+        posY = 35;
+        player.style.left = posX + "px";
+        player.style.top = posY + "px";
       }
-      if (isColliding(player.getBoundingClientRect(), goal.getBoundingClientRect())) {
-        alert('You beat the maze!');
-        x = 35;
-        y = 35;
-        player.style.left = x + 'px';
-        player.style.top = y + 'px';
-      }
-    });
+    };
   </script>
-
 </body>
 </html>
